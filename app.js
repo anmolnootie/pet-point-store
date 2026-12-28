@@ -6,7 +6,7 @@ var tok='', me=null, store='', STORES=[], INFO=null, CORE=null, DASH=undefined, 
 var svc='Grooming', selDay='', view='cal', wk=0, rfilter='all', q='';
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
-var ICON={home:'<path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',refresh:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',l:'<path d="M15 18l-6-6 6-6"/>',r:'<path d="M9 18l6-6-6-6"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',groom:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/>',clinic:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',cal0:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/>'};
+var ICON={home:'<path d="M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',refresh:'<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',l:'<path d="M15 18l-6-6 6-6"/>',r:'<path d="M9 18l6-6-6-6"/>',alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',groom:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/>',clinic:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',check:'<path d="M20 6L9 17l-5-5"/>',cal0:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/>'};
 function ic(n,c){return '<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>'}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function inr(n){n=Number(n);return isFinite(n)?'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:0}):''}
@@ -64,26 +64,78 @@ function refreshDash(){
 function loadInfo(){ return call('apptInfo',sp()).then(function(r){INFO=r;store=r.store.code;$('storeName').textContent=r.store.name;ls('pps3|info|'+(me?me.id:'')+'|'+store,r)}); }
 
 /* ---------- shell ---------- */
-var NAV=[['home','Overview','home'],['appt','Appointments','calendar'],['roster','Team roster','users'],['perf','Performance','chart']];
-var TITLES={home:'Overview',appt:'Appointments',roster:'Team roster',perf:'Performance'};
+var NAV0=[['home','Overview','home'],['appt','Appointments','calendar'],['cust','Customers','heart'],['roster','Team roster','users'],['perf','Performance','chart']];
+var canCust=function(){return me&&me.roles.some(function(r){return r==='Manager'||r==='Owner'||r==='Head Office'})};
+var NAV=[];function setNav(){NAV=NAV0.filter(function(n){return n[0]!=='cust'||canCust()})}
+var TITLES={home:'Overview',appt:'Appointments',cust:'Customers',roster:'Team roster',perf:'Performance'};
+var CUST,CUSTS=null,cseg='quiet',cq='',chide=true;
 function buildNav(){
+  setNav();
   var cnt=CORE?CORE.L.rows.filter(function(b){return b.date===today()&&b.status==='Booked'}).length:0;
   $('nav').innerHTML=NAV.map(function(n){return '<a data-p="'+n[0]+'" class="'+(n[0]===page?'on':'')+'">'+ic(n[2])+n[1]+(n[0]==='appt'&&cnt?'<em>'+cnt+'</em>':'')+'</a>'}).join('');
-  $('bnav').innerHTML=NAV.map(function(n){return '<a data-p="'+n[0]+'" class="'+(n[0]===page?'on':'')+'">'+ic(n[2])+(n[1]==='Team roster'?'Roster':n[1]==='Appointments'?'Bookings':n[1])+'</a>'}).join('');
+  $('bnav').innerHTML=NAV.map(function(n){return '<a data-p="'+n[0]+'" class="'+(n[0]===page?'on':'')+'">'+ic(n[2])+({'Team roster':'Roster','Appointments':'Bookings','Overview':'Home','Performance':'Sales'}[n[1]]||n[1])+'</a>'}).join('');
   $('pgT').textContent=TITLES[page];
-  $('nbtn').classList.toggle('hide',!canEdit()||page==='perf');
+  $('nbtn').classList.toggle('hide',!canEdit()||page==='perf'||page==='cust');
 }
 function nav(e){var a=e.target.closest('[data-p]');if(!a)return;go(a.getAttribute('data-p'))}
 $('nav').onclick=nav;$('bnav').onclick=nav;
-function go(p){page=p;W++;buildNav();repaint();window.scrollTo(0,0);refreshCore(false);if(p==='home'||p==='perf')refreshDash()}
+function go(p){page=p;W++;buildNav();repaint();window.scrollTo(0,0);refreshCore(false);if(p==='home'||p==='perf')refreshDash();if(p==='cust')loadCust()}
 function skel(){var b=function(h,w){return '<div class="sk" style="height:'+h+'px;'+(w?'width:'+w:'')+'"></div>'};
   return '<div class="grid g4">'+[1,2,3,4].map(function(){return '<div class="card kpi">'+b(14,'55%')+'<div style="height:10px"></div>'+b(30,'40%')+'<div style="height:8px"></div>'+b(12,'70%')+'</div>'}).join('')+'</div><div class="grid g2" style="margin-top:16px"><div class="card">'+b(16,'30%')+[1,2,3,4].map(function(){return '<div style="height:14px"></div>'+b(44)}).join('')+'</div><div class="card">'+b(16,'40%')+[1,2,3].map(function(){return '<div style="height:14px"></div>'+b(38)}).join('')+'</div></div>'}
 function repaint(){
   if(!CORE){ $('view').innerHTML=skel(); return; }
   var a=document.activeElement; if(a&&a.closest&&a.closest('#view')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
   var y=window.scrollY; buildNav();
-  ({home:pHome,appt:pAppt,roster:pRoster,perf:pPerf})[page](); window.scrollTo(0,y);
+  ({home:pHome,appt:pAppt,cust:pCust,roster:pRoster,perf:pPerf})[page](); window.scrollTo(0,y);
 }
+
+
+/* ---------- customers: who to call or text today ---------- */
+var CSEG=[['quiet','Regulars gone quiet','Regular gone quiet','t-bad'],['low','Running low','Running low','t-warn'],['slip','Slipping (30–60 days)','Slipping (30-60 days)','t-warn'],['lapsed','Not seen in 60+ days','Lapsed (60+ days)','t-mut'],['once','Came once, not back','One-time, not back','t-mut'],['new','New, say thanks','New (last 30 days)','t-ok']];
+function loadCust(force){
+  var my=W; if(!force&&CUST&&Date.now()-(CUSTS||0)<120000) return;
+  call('custList',sp()).then(function(r){CUST=r;CUSTS=Date.now();if(my===W&&page==='cust')repaint()}).catch(function(e){CUST={err:e.message};if(page==='cust')repaint()});
+}
+function why(c){
+  var t=[];
+  if(c.g==='Regular gone quiet') t.push('Normally buys every '+(c.gap||'few')+' days · last visit '+c.ds+' days ago');
+  else if(c.g==='Running low') t.push('Likely running low on '+esc(c.d.split(' | ')[0]));
+  else if(c.g==='New (last 30 days)') t.push('First visit '+c.ds+' days ago');
+  else if(c.g==='One-time, not back') t.push('Came once, '+c.ds+' days ago');
+  else t.push('Last visit '+c.ds+' days ago ('+c.lv+')');
+  if(!c.mo&&c.g!=='New (last 30 days)') t.push('no purchase this month');
+  return t.join(' · ');
+}
+function cRow(c,i){
+  var wa='https://wa.me/91'+c.m+'?text='+encodeURIComponent(c.msg||'');
+  var done=c.c?'<span class="tag t-ok">'+ic('check')+esc(c.c.st)+' · '+esc(c.c.at)+'</span>':'';
+  var mk=c.c?'':'<select class="mk" data-i="'+i+'" aria-label="Mark result"><option value="">Mark…</option>'+CUST.statuses.map(function(s){return '<option>'+esc(s)+'</option>'}).join('')+'</select>';
+  return '<div class="cu'+(c.c?' dn':'')+'"><div class="cm"><div class="nm">'+esc(c.n||'Customer')+' <span class="mut" style="font-weight:500">· '+c.m+'</span> '+done+'</div>'+
+   '<div class="sm" style="color:var(--ink2)">'+why(c)+'</div>'+
+   '<div class="mut sm">'+(c.b?'Usually buys: '+esc(c.b.split(' | ').join(', ')):'')+(c.sv?' · Services: '+esc(c.sv.split(' | ').join(', ')):'')+' · '+c.v+' visit'+(c.v>1?'s':'')+' · avg bill '+inr(c.ab)+'</div></div>'+
+   '<div class="ca"><a class="btn sec sm" href="tel:+91'+c.m+'">'+ic('phone')+'Call</a><a class="btn sm" style="background:#1F9D55" target="_blank" rel="noopener" href="'+wa+'" data-wa="'+i+'">'+ic('msg')+'WhatsApp</a>'+mk+'</div></div>';
+}
+function cFilter(sel){return CUST.rows.map(function(c,i){c._i=i;return c}).filter(function(c){return c.g===sel[2]&&!(chide&&c.c)&&(!cq||(c.n+' '+c.m+' '+c.b).toLowerCase().indexOf(cq.toLowerCase())>=0)})}
+function cListHtml(list){return (list.length?list.slice(0,150).map(function(c){return cRow(c,c._i)}).join('')+(list.length>150?'<div class="mut sm" style="text-align:center;margin:10px">Showing the first 150 of '+list.length+'. Search to find others.</div>':''):'<div class="empty"><div class="b" style="color:var(--ink2)">Nobody left in this list</div><div class="sm">Pick another chip or untick Hide done.</div></div>')}
+function pCust(){
+  if(!CUST){ $('view').innerHTML=skel(); loadCust(); return; }
+  if(CUST.err){ $('view').innerHTML='<div class="card"><b>'+esc(CUST.err)+'</b><p class="mut">Press Refresh to try again.</p></div>'; return; }
+  var sel=CSEG.filter(function(s){return s[0]===cseg})[0]||CSEG[0], n=CUST.counts||{};
+  $('pgS').textContent=(CUST.asOf?'Updated '+CUST.asOf+' · ':'')+'one list per day, call or WhatsApp from here';
+  var list=cFilter(sel);
+  var chips=CSEG.map(function(s){return '<button class="chip '+(cseg===s[0]?'on':'')+'" data-s="'+s[0]+'">'+s[1]+' <b>'+(n[s[2]]||0)+'</b></button>'}).join('');
+  var tot=(n['Regular gone quiet']||0)+(n['Running low']||0)+(n['Slipping (30-60 days)']||0);
+  $('view').innerHTML='<div class="card" style="margin-bottom:14px;padding:14px 16px"><div class="b">'+tot+' customers to call first</div><div class="mut sm">Regulars who stopped coming, people likely to be running low, and customers slipping away. Start at the top chip and work down.</div></div>'+
+   '<div class="row" style="margin-bottom:12px;gap:10px;flex-wrap:wrap"><div class="chips" id="cs">'+chips+'</div><span class="sp"></span><input id="cq" placeholder="Search name or mobile" value="'+esc(cq)+'" style="max-width:230px"><label class="sm mut" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ch" '+(chide?'checked':'')+' style="width:auto">Hide done</label></div>'+
+   '<div class="card" style="padding:4px 16px" id="cl">'+cListHtml(list)+'</div>'+
+   '<div class="mut xs" style="margin:12px 2px">Customer numbers are for calling and messaging one to one about their pet. Please do not share this list.</div>';
+  $('cs').onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;cseg=b.getAttribute('data-s');repaint()};
+  $('cq').oninput=function(){cq=this.value;$('cl').innerHTML=cListHtml(cFilter(sel))};
+  $('ch').onchange=function(){chide=this.checked;rp()};
+  $('view').onchange=function(e){var s=e.target.closest('select.mk');if(!s||!s.value)return;var c=CUST.rows[+s.getAttribute('data-i')],st=s.value;s.disabled=true;
+    call('custMark',Object.assign({mobile:c.m,status:st},sp())).then(function(){c.c={st:st,by:me.name,at:'today'};toast('Saved: '+st);rp()}).catch(function(er){s.disabled=false;s.value='';toast(er.message)})};
+}
+function rp(){var a=document.activeElement;if(a&&a.blur)a.blur();repaint()}
 
 /* ---------- shared bits ---------- */
 function svcOf(b){return b.service==='Grooming'?'groom':'clinic'}
@@ -246,7 +298,7 @@ function openBook(){
   paint();
 }
 $('nbtn').innerHTML=ic('plus')+'<span class="nbl">New booking</span>';$('nbtn').onclick=function(){openBook()};
-$('reload').innerHTML=ic('refresh');$('reload').onclick=function(){refreshCore(true).then(function(){toast('Up to date')});if(page==='home'||page==='perf')refreshDash()};
+$('reload').innerHTML=ic('refresh');$('reload').onclick=function(){refreshCore(true).then(function(){toast('Up to date')});if(page==='home'||page==='perf')refreshDash();if(page==='cust')loadCust(true)};
 $('out').innerHTML=ic('logout');$('out').onclick=function(){logout();if(DEMO)location.reload()};
 
 /* ---------- roster ---------- */
