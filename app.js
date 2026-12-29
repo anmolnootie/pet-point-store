@@ -14,6 +14,7 @@ function inrk(n){n=Number(n);if(!isFinite(n))return '';return n>=100000?'₹'+(n
 function p2(n){return(n<10?'0':'')+n}
 function pd(s){var p=String(s).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))}
 function addD(s,n){var d=pd(s);d.setUTCDate(d.getUTCDate()+n);return d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate())}
+var BREEDS={Dog:["Indie / Mixed", "Labrador Retriever", "Golden Retriever", "German Shepherd", "Beagle", "Shih Tzu", "Pug", "Lhasa Apso", "Pomeranian", "Rottweiler", "Doberman", "Siberian Husky", "Cocker Spaniel", "Dachshund", "Boxer", "Great Dane", "Saint Bernard", "Maltese", "Toy Poodle", "Standard Poodle", "French Bulldog", "English Bulldog", "Chihuahua", "Yorkshire Terrier", "Labradoodle", "Cavalier King Charles Spaniel", "Border Collie", "Dalmatian", "Indian Spitz", "Rajapalayam", "Mudhol Hound", "Chippiparai", "Kombai", "Himalayan Sheepdog", "Akita", "Shiba Inu", "Samoyed", "Belgian Malinois", "Bullmastiff", "Pit Bull", "American Bully", "Bichon Frise", "Jack Russell Terrier", "Pekingese", "Chow Chow", "Alaskan Malamute", "Welsh Corgi", "Basset Hound", "Weimaraner", "Other"],Cat:["Indie / Mixed", "Persian", "Himalayan", "Siamese", "Maine Coon", "British Shorthair", "Ragdoll", "Bengal", "Exotic Shorthair", "Scottish Fold", "Sphynx", "Russian Blue", "American Shorthair", "Abyssinian", "Birman", "Bombay", "Other"]};
 function dlab(s){var d=pd(s);return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]}
 function dlong(s){var d=pd(s);return DOWL[d.getUTCDay()]+', '+d.getUTCDate()+' '+MONL[d.getUTCMonth()]+' '+d.getUTCFullYear()}
 function t12(t){var p=String(t).split(':'),h=+p[0];return (h%12||12)+':'+p[1]+' '+(h<12?'am':'pm')}
@@ -200,7 +201,7 @@ function openDetail(id){
   var acts=edit&&st==='Booked'?'<div class="row" style="gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn ok" data-set="'+esc(b.id)+'|Done">Mark done</button><button class="btn sec" data-set="'+esc(b.id)+'|No-show">No-show</button><button class="btn bad" data-set="'+esc(b.id)+'|Cancelled">Cancel booking</button></div>':'';
   m.innerHTML='<div class="ov" id="dov"><div class="box" style="max-width:440px"><div class="row"><h2 style="font-size:18px">'+esc(b.pet)+'</h2>'+tg+'<span class="sp"></span><button class="btn sec sm" id="bx">Close</button></div>'+
    '<div class="mut sm" style="margin:2px 0 12px">'+esc(typeLabel(b))+' · '+esc(b.service)+'</div>'+
-   '<div class="dl">'+r('Customer',esc(b.customer))+r('Phone',ph?'<a href="tel:+91'+ph+'">'+ph+'</a> <a class="mut" href="https://wa.me/91'+ph+'" target="_blank" rel="noopener">· WhatsApp</a>':'–')+r('Date',dlong(b.date))+r('Time',t12(b.start)+' to '+t12s(b.end)+' ('+b.mins+' min)')+r('Notes',b.notes?esc(b.notes):'<span class="mut">None</span>')+r('Booking ID','<span class="mut">'+esc(b.id)+'</span>')+'</div>'+acts+'</div></div>';
+   '<div class="dl">'+(b.species||b.breed?r('Pet',esc([b.species,b.breed].filter(Boolean).join(' · '))):'')+r('Customer',esc(b.customer))+r('Phone',ph?'<a href="tel:+91'+ph+'">'+ph+'</a> <a class="mut" href="https://wa.me/91'+ph+'" target="_blank" rel="noopener">· WhatsApp</a>':'–')+r('Date',dlong(b.date))+r('Time',t12(b.start)+' to '+t12s(b.end)+' ('+b.mins+' min)')+r('Notes',b.notes?esc(b.notes):'<span class="mut">None</span>')+r('Booking ID','<span class="mut">'+esc(b.id)+'</span>')+'</div>'+acts+'</div></div>';
   $('bx').onclick=function(){m.innerHTML=''}; $('dov').onclick=function(e){if(e.target===this)m.innerHTML=''};
 }
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('ev')&&e.target.getAttribute('data-bk'))openDetail(e.target.getAttribute('data-bk'))});
@@ -273,7 +274,7 @@ function openBook(){
       body+='<div class="row" style="margin-top:18px"><button class="btn sec" id="bkb">Back</button><button class="btn sp" id="nx" '+(bk.start?'':'disabled')+'>Continue</button></div>';
     } else {
       body='<div class="sum"><b>'+esc(t.label)+'</b> · '+dlab(bk.date)+' at '+t12(bk.start)+' · '+t.mins+' min'+(t.price?' · ₹'+t.price.toLocaleString('en-IN'):'')+'</div><div class="g2f"><div><label class="l">Customer name</label><input id="bc" maxlength="80" autocomplete="off"></div><div><label class="l">Phone (10 digits)</label><input id="bp" inputmode="numeric" maxlength="14" autocomplete="off"></div></div>'+
-       '<label class="l">Pet name</label><input id="bpt" maxlength="60" autocomplete="off"><label class="l">Notes <span class="mut" style="font-weight:500">(optional)</span></label><textarea id="bn" maxlength="200" placeholder="Breed, coat condition, allergies…"></textarea><div class="err" id="be"></div>'+
+       '<label class="l">Pet name</label><input id="bpt" maxlength="60" autocomplete="off">'+(bk.svc==='Clinic'?'<div class="g2f"><div><label class="l">Species</label><select id="bsp"><option>Dog</option><option>Cat</option><option>Other</option></select></div><div><label class="l">Breed</label><input id="bbr" list="bbrL" maxlength="40" autocomplete="off" placeholder="Search or type"><datalist id="bbrL"></datalist></div></div>':'')+'<label class="l">Notes <span class="mut" style="font-weight:500">(optional)</span></label><textarea id="bn" maxlength="200" placeholder="Breed, coat condition, allergies…"></textarea><div class="err" id="be"></div>'+
        '<div class="row" style="margin-top:6px"><button class="btn sec" id="bkb">Back</button><button class="btn sp" id="bgo">Confirm booking</button></div>';
     }
     m.innerHTML='<div class="ov"><div class="box"><div class="row"><h2 style="font-size:18px">New booking</h2><span class="sp"></span><button class="btn sec sm" id="bx">Close</button></div><div class="steps"><i class="on"></i><i class="'+(bk.step>1?'on':'')+'"></i><i class="'+(bk.step>2?'on':'')+'"></i></div><div class="steplab">Step '+bk.step+' of 3 · '+['Service and date','Pick a time','Customer details'][bk.step-1]+'</div>'+body+'</div></div>';
@@ -288,9 +289,11 @@ function openBook(){
     if($('sb')) $('sb').onclick=function(e){var b=e.target.closest('[data-t]');if(!b||b.disabled)return;bk.start=b.getAttribute('data-t');paint()};
     if($('bkb')) $('bkb').onclick=function(){bk.step--;paint()};
     if($('nx')) $('nx').onclick=function(){bk.step++;if(bk.step===2){bk.start='';loadSlots()}paint()};
+    if($('bsp')){ var fillBr=function(){ var l=BREEDS[$('bsp').value]||[]; $('bbrL').innerHTML=l.map(function(b){return '<option value="'+esc(b)+'">'}).join(''); }; $('bsp').onchange=fillBr; fillBr(); }
     if($('bgo')) $('bgo').onclick=function(){
+      if($('bbr')&&$('bbr').value.trim()==='Other'){$('be').textContent='Type the breed name in place of Other.';return}
       var btn=this;$('be').textContent='';btn.disabled=true;btn.textContent='Booking…';
-      call('apptBook',Object.assign({service:bk.svc,type:bk.type,date:bk.date,start:bk.start,customer:$('bc').value.trim(),phone:$('bp').value.trim(),pet:$('bpt').value.trim(),notes:$('bn').value.trim()},sp())).then(function(r){
+      call('apptBook',Object.assign({service:bk.svc,type:bk.type,date:bk.date,start:bk.start,customer:$('bc').value.trim(),phone:$('bp').value.trim(),pet:$('bpt').value.trim(),species:$('bsp')?$('bsp').value:'',breed:$('bbr')?$('bbr').value.trim():'',notes:$('bn').value.trim()},sp())).then(function(r){
         m.innerHTML='';svc=bk.svc;selDay=bk.date;toast('Booked for '+t12(r.start));return refreshCore(true);
       }).catch(function(er){$('be').textContent=er.message;btn.disabled=false;btn.textContent='Confirm booking';if(/taken|available|offered/i.test(er.message)){bk.step=2;bk.start='';loadSlots();setTimeout(paint,50)}});
     };
