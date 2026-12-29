@@ -363,11 +363,35 @@ function start(){
 }
 $('storeSel').onchange=function(){store=this.value;sessionStorage.setItem('ps_store',store);try{history.replaceState(null,'','#'+store)}catch(e){}INFO=null;CORE=null;DASH=undefined;selDay='';W++;start2()};
 function start2(){ var cc=ls(ckey('core')); INFO=ls('pps3|info|'+me.id+'|'+store); if(cc&&INFO){CORE=cc;buildNav();repaint()} else {$('view').innerHTML=skel()} (INFO?Promise.resolve():loadInfo()).then(function(){$('storeName').textContent=INFO.store.name;return refreshCore(true)}).then(function(){buildNav();repaint()}); refreshDash(); }
+
+/* A reset password has to be replaced before the site opens. */
+function mustChange(tkey, done){
+  if(DEMO){ done(); return; }
+  call('pwStatus',{}).then(function(r){
+    if(!r||!r.mustChange){ done(); return; }
+    var m=$('modal');
+    m.innerHTML='<div class="ov"><div class="box" style="max-width:380px"><h3 style="margin:0 0 4px">Set your own password</h3>'+
+      '<div class="mut xs" style="margin-bottom:8px">Your password was reset. Choose a new one that only you know.</div>'+
+      '<label class="l">Temporary password</label><input id="mc0" type="password" autocomplete="current-password">'+
+      '<label class="l">New password (8 or more characters)</label><input id="mc1" type="password" autocomplete="new-password">'+
+      '<label class="l">New password again</label><input id="mc2" type="password" autocomplete="new-password">'+
+      '<div class="err" id="mce"></div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn sec" id="mcx">Sign out</button><button class="btn" id="mcok">Save password</button></div></div></div>';
+    $('mcx').onclick=function(){ m.innerHTML=''; logout(); };
+    $('mcok').onclick=function(){
+      var a=$('mc0').value,b=$('mc1').value,c=$('mc2').value; $('mce').textContent='';
+      if(b.length<8){ $('mce').textContent='Use 8 or more characters.'; return; }
+      if(b!==c){ $('mce').textContent='The two new passwords are not the same.'; return; }
+      $('mcok').disabled=true;
+      call('changePassword',{old:a,next:b}).then(function(j){ tok=j.token; sessionStorage.setItem(tkey,tok); m.innerHTML=''; done(); })
+        .catch(function(e){ $('mce').textContent=e.message; $('mcok').disabled=false; });
+    };
+  }).catch(function(){ done(); });
+}
 $('lf').onsubmit=function(ev){
   ev.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;$('lbtn').textContent='Signing in…';
   fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',emp:$('emp').value.trim(),password:$('pw').value})}).then(function(r){return r.json()}).then(function(j){
     if(!j.ok) throw new Error(j.error||'Could not sign in.');
-    tok=j.token;me=j.me;sessionStorage.setItem('ps_tok',tok);sessionStorage.setItem('ps_me',JSON.stringify(me));$('pw').value='';start();
+    tok=j.token;me=j.me;sessionStorage.setItem('ps_tok',tok);sessionStorage.setItem('ps_me',JSON.stringify(me));$('pw').value='';mustChange('ps_tok',start);
   }).catch(function(e){$('lerr').textContent=e.message}).then(function(){$('lbtn').disabled=false;$('lbtn').textContent='Sign in'});
 };
 function init(){
