@@ -24,7 +24,7 @@ function clearCache(){try{Object.keys(localStorage).filter(function(k){return k.
 var ckey=function(n){return 'pps3|'+(DEMO?'d|':'')+(me?me.id:'')+'|'+store+'|'+n};
 var SC={groom:'var(--groom)',clinic:'var(--clin)'};
 var HO=function(){return me&&me.roles.some(function(r){return r==='Owner'||r==='Head Office'})};
-var pickStore=function(){return me&&(HO()||me.roles.indexOf('HR')>=0)};
+var FLOAT=function(){return !!me&&String(me.store||'').toUpperCase()==='ALL'&&!HO()&&me.roles.indexOf('HR')<0}; var pickStore=function(){return me&&(HO()||me.roles.indexOf('HR')>=0||FLOAT())};
 var sp=function(){return pickStore()?{store:store}:{}};
 var canEdit=function(){return CORE?CORE.L.canEdit:false};
 var today=function(){return CORE?CORE.R.dates[0]:''};
@@ -57,7 +57,7 @@ function refreshCore(force){
   }).catch(function(e){ if(!CORE) $('view').innerHTML='<div class="card"><b>'+esc(e.message)+'</b><p class="mut">Check your connection and press Refresh.</p></div>'; });
 }
 function refreshDash(){
-  return call('dash',{}).then(function(r){ var b=r.view==='store'?r.store:(r.stores||[]).filter(function(x){return x.code===store})[0]||null;
+  return call('dash',sp()).then(function(r){ var b=r.view==='store'?r.store:(r.stores||[]).filter(function(x){return x.code===store})[0]||null;
     var d={b:b,month:r.month}; var ch=JSON.stringify(d)!==JSON.stringify(DASH); DASH=d; ls(ckey('dash'),d); if(ch&&(page==='home'||page==='perf')) repaint();
   }).catch(function(){ if(DASH===undefined){DASH=null; if(page==='perf') repaint();} });
 }
@@ -358,7 +358,7 @@ function start(){
   if(pickStore()){
     var list=DEMO?window.PPDemo.stores:ls('pps3|stores|'+me.id);
     var fin=function(l){STORES=l;$('storeSel').innerHTML=l.map(function(s){return '<option value="'+esc(s.code)+'">'+esc(s.name)+'</option>'}).join('');var hs=(location.hash||'').replace('#','').toUpperCase(),sv=l.some(function(s){return s.code===hs})?hs:sessionStorage.getItem('ps_store');store=(sv&&l.some(function(s){return s.code===sv}))?sv:(l[0]||{}).code;$('storeSel').value=store;boot()};
-    if(list) fin(list); else call('dash',{}).then(function(r){var l=(r.stores||[]).map(function(s){return{code:s.code,name:s.name}});ls('pps3|stores|'+me.id,l);fin(l)}).catch(function(e){$('view').innerHTML='<div class="card"><b>'+esc(e.message)+'</b></div>'});
+    if(list&&!FLOAT()) fin(list); else call(FLOAT()?'me':'dash',{}).then(function(r){var l=(r.stores||[]).map(function(s){return{code:s.code,name:s.name}});ls('pps3|stores|'+me.id,l);if(FLOAT()&&r.store&&r.store.code&&!(location.hash||'').replace('#',''))sessionStorage.setItem('ps_store',r.store.code);fin(l)}).catch(function(e){$('view').innerHTML='<div class="card"><b>'+esc(e.message)+'</b></div>'});
   } else { store=DEMO?(DEMO_ROLES[+(sessionStorage.getItem('ppdemo_role')||0)][4]||'RHN'):''; boot(); }
 }
 $('storeSel').onchange=function(){store=this.value;sessionStorage.setItem('ps_store',store);try{history.replaceState(null,'','#'+store)}catch(e){}INFO=null;CORE=null;DASH=undefined;selDay='';W++;start2()};
