@@ -162,7 +162,7 @@ function pHome(){
   var hr=new Date().getHours(), gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
   var sn=(INFO&&INFO.store&&INFO.store.name)||'Store';$('pgT').textContent=sn;$('pgS').textContent='Store dashboard · '+dlong(T);document.title=sn+' · Store Desk';
   var k3,k4;
-  if(B){ var pc=B.top?Math.min(100,Math.round(B.mtd*100/B.top)):0;
+  if(B&&B.last7){ var pc=B.top?Math.min(100,Math.round(B.mtd*100/B.top)):0;
     k3='<div class="card kpi"><div class="k"><span class="ic" style="background:#FFF1EA;color:var(--brand)">'+ic('cash')+'</span>Sales today</div><div class="v">'+(B.filledToday?inr(B.todaySale):'Pending')+'</div><div class="s">'+(B.filledToday?'Day-end report received':'Day-end report not sent yet')+'</div></div>';
     k4='<div class="card kpi"><div class="k"><span class="ic" style="background:#E7F6EE;color:var(--ok)">'+ic('chart')+'</span>Month target</div><div class="v">'+pc+'%</div><div class="s">'+inr(B.mtd)+' of '+inr(B.top)+'</div><div class="bar"><i style="width:'+pc+'%"></i></div></div>';
   } else {
@@ -322,7 +322,7 @@ function pPerf(){
   $('pgS').textContent=DASH&&DASH.month?DASH.month:'';
   if(DASH===undefined){ $('view').innerHTML=skel(); return; }
   var B=DASH&&DASH.b;
-  if(!B){ $('view').innerHTML='<div class="card empty">'+ic('chart','big')+'<div class="b" style="color:var(--ink2)">Sales figures are shown to the store manager and head office</div><div class="sm">Your bookings and roster are on the other tabs.</div></div>'; return; }
+  if(!B||!B.last7){ $('view').innerHTML='<div class="card empty">'+ic('chart','big')+'<div class="b" style="color:var(--ink2)">Sales figures are shown to the store manager and head office</div><div class="sm">Your bookings and roster are on the other tabs.</div></div>'; return; }
   var pc=function(a,t){return t?Math.min(100,Math.round(a*100/t)):0}, ahead=B.mtd-B.expected;
   var kp=function(l,v,s,p,col){return '<div class="card kpi"><div class="k">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div>'+(p!=null?'<div class="bar '+(col||'')+'"><i style="width:'+p+'%"></i></div>':'')+'</div>'}
   var mx=Math.max.apply(null,B.last7.map(function(x){return x.v}).concat([B.top/30*1.1,1])), daily=B.top/30;
