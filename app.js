@@ -324,16 +324,17 @@ function pRoster(){
 var SALES={}, salesM='total', salesSel=0, salesAll=false;
 function salesKey(){return (salesAll&&HO()?'ALL':store)}
 function refreshSales(){
-  var k=salesKey(); var my=W;
-  return call('storeSales',{store:k}).then(function(r){var ch=JSON.stringify(r)!==JSON.stringify(SALES[k]);SALES[k]=r;ls(ckey('sales')+'|'+k,r);if(ch&&page==='perf'&&my===W)repaint()}).catch(function(e){if(!SALES[k]){SALES[k]={err:e.message};if(page==='perf')repaint()}});
+  var my=W, mk=SDB_M||'cur';
+  return call('salesDash',{month:SDB_M}).then(function(r){var ch=JSON.stringify(r)!==JSON.stringify(SDB_D);SDB_D=r;ls(ckey('sdb')+'|'+mk,r);if(page==='perf'&&my===W){if(sdbApi&&$('sdbx'))sdbApi.set(r);else if(ch)repaint()}}).catch(function(e){if(sdbApi&&$('sdbx'))$('sdbx').style.opacity='';if(!SDB_D||SDB_D.err){SDB_D={err:e.message};if(page==='perf')repaint()}else toast(e.message)});
 }
+var SDB_D=null, SDB_M='', sdbApi=null;
 function pPerf(){
   $('pgS').textContent=DASH&&DASH.month?DASH.month:'';
   if(DASH===undefined){ $('view').innerHTML=skel(); return; }
   var B=DASH&&DASH.b;
   if(!B||!B.last7){ $('view').innerHTML='<div class="card empty">'+ic('chart','big')+'<div class="b" style="color:var(--ink2)">Sales figures are shown to the store manager and head office</div><div class="sm">Your bookings and roster are on the other tabs.</div></div>'; return; }
-  var k=salesKey(), S=SALES[k]||ls(ckey('sales')+'|'+k); if(!SALES[k]&&S) SALES[k]=S;
-  var h=salesBlock(S,B);
+  var S=SDB_D||ls(ckey('sdb')+'|'+(SDB_M||'cur')); if(!SDB_D&&S) SDB_D=S;
+  var h=sdbBlock(S,B);
   var st=B.staff, tt=Math.max(1,st.total), seg=[[st.present,'#0F8A55','Present'],[st.off,'#9CA3AF','Weekly off'],[st.leave,'#F59E0B','On leave'],[st.unmarked,'#E5E7EB','Not marked']], acc=0, R=46, C=2*Math.PI*R;
   var ring=seg.map(function(s){var len=s[0]/tt*C,o='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+s[1]+'" stroke-width="14" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 60 60)"/>';acc+=len;return o}).join('');
   h+='<div class="grid g2e" style="margin-top:12px"><div class="card"><div class="hd"><h2>Team today</h2></div><div class="donut"><svg width="120" height="120" viewBox="0 0 120 120">'+ring+'<text x="60" y="58" text-anchor="middle" font-size="24" font-weight="700" fill="#111827">'+st.present+'</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="#6B7280">of '+st.total+' in</text></svg><div class="sm">'+seg.filter(function(s){return s[0]}).map(function(s){return '<div style="margin:5px 0"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+s[1]+';margin-right:8px"></i>'+s[2]+' <b>'+s[0]+'</b></div>'}).join('')+'</div></div></div>'+
@@ -341,12 +342,19 @@ function pPerf(){
     hl('Open issues',B.issues.open,B.issues.urgent?B.issues.urgent+' urgent':'None urgent',B.issues.urgent)+hl('Stock demands',B.demands.open,B.demands.urgent?B.demands.urgent+' urgent':'None urgent',B.demands.urgent)+
     hl('Daily checklists',B.checks.done+'/'+B.checks.total,B.checks.done<B.checks.total?(B.checks.total-B.checks.done)+' pending':'All done',B.checks.done<B.checks.total?1:0)+hl('Google reviews',B.reviews,'This month',0)+'</div></div></div>';
   $('view').innerHTML=h;
+  sdbApi=(S&&!S.err&&$('sdbx')&&window.SDB)?SDB.mount($('sdbx'),S,{ho:HO(),store:HO()?String(store||'').toUpperCase():undefined,onMonth:function(ym){SDB_M=ym;refreshSales()}}):null;
   var sv=$('view');
   sv.onclick=function(e){
     var m=e.target.closest('[data-sm]'); if(m){salesM=m.getAttribute('data-sm');repaint();return}
     var a=e.target.closest('[data-sall]'); if(a){salesAll=a.getAttribute('data-sall')==='1';salesSel=0;repaint();refreshSales();return}
     var b=e.target.closest('[data-sd]'); if(b){var d=+b.getAttribute('data-sd');salesSel=salesSel===d?0:d;repaint();return}
   };
+}
+function sdbBlock(S,B){
+  var today=B.filledToday?'Today: <b style="color:var(--ink)">'+inr(B.todaySale)+'</b> from the day-end report':'Today: day-end report not sent yet';
+  if(!S) return '<div class="card"><div class="hd"><h2>Sales</h2></div><div class="sk" style="height:160px"></div></div>';
+  if(S.err) return '<div class="card"><div class="hd"><h2>Sales</h2></div><p class="mut sm">'+esc(S.err)+'</p></div>';
+  return '<div class="card" style="padding:14px"><div class="hd" style="margin-bottom:6px"><h2>Sales</h2><span class="sp"></span><span class="sm mut">'+today+'</span></div><div id="sdbx"></div></div>';
 }
 function salesBlock(S,B){
   var ho=HO(), sname=(INFO&&INFO.store&&INFO.store.name)||store;
