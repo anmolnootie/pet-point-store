@@ -337,10 +337,10 @@ function pPerf(){
   var h=sdbBlock(S,B);
   var st=B.staff, tt=Math.max(1,st.total), seg=[[st.present,'#0F8A55','Present'],[st.off,'#9CA3AF','Weekly off'],[st.leave,'#F59E0B','On leave'],[st.unmarked,'#E5E7EB','Not marked']], acc=0, R=46, C=2*Math.PI*R;
   var ring=seg.map(function(s){var len=s[0]/tt*C,o='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+s[1]+'" stroke-width="14" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 60 60)"/>';acc+=len;return o}).join('');
-  h+='<div class="grid g2e" style="margin-top:12px"><div class="card"><div class="hd"><h2>Team today</h2></div><div class="donut"><svg width="120" height="120" viewBox="0 0 120 120">'+ring+'<text x="60" y="58" text-anchor="middle" font-size="24" font-weight="700" fill="#111827">'+st.present+'</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="#6B7280">of '+st.total+' in</text></svg><div class="sm">'+seg.filter(function(s){return s[0]}).map(function(s){return '<div style="margin:5px 0"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+s[1]+';margin-right:8px"></i>'+s[2]+' <b>'+s[0]+'</b></div>'}).join('')+'</div></div></div>'+
-   '<div class="card"><div class="hd"><h2>Store health</h2></div><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">'+
+  h+='<div style="margin-top:12px">'+
+   '<div class="card"><div class="hd"><h2>Store health</h2></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+
     hl('Open issues',B.issues.open,B.issues.urgent?B.issues.urgent+' urgent':'None urgent',B.issues.urgent)+hl('Stock demands',B.demands.open,B.demands.urgent?B.demands.urgent+' urgent':'None urgent',B.demands.urgent)+
-    hl('Daily checklists',B.checks.done+'/'+B.checks.total,B.checks.done<B.checks.total?(B.checks.total-B.checks.done)+' pending':'All done',B.checks.done<B.checks.total?1:0)+hl('Google reviews',B.reviews,'This month',0)+'</div></div></div>';
+    hl('Google reviews',B.reviews,'This month',0)+'</div></div></div>';
   $('view').innerHTML=h;
   sdbApi=(S&&!S.err&&$('sdbx')&&window.SDB)?SDB.mount($('sdbx'),S,{ho:HO(),store:HO()?String(store||'').toUpperCase():undefined,onMonth:function(ym){SDB_M=ym;refreshSales()}}):null;
   var sv=$('view');
