@@ -65,7 +65,7 @@ function refreshDash(){
 function loadInfo(){ return call('apptInfo',sp()).then(function(r){INFO=r;store=r.store.code;$('storeName').textContent=r.store.name;ls('pps3|info|'+(me?me.id:'')+'|'+store,r)}); }
 
 /* ---------- shell ---------- */
-var NAV0=[['home','Overview','home'],['appt','Appointments','calendar'],['cust','Customers','heart'],['roster','Team roster','users'],['perf','Performance','chart']];
+var NAV0=[['home','Overview','home'],['appt','Appointments','calendar'],['cust','Customers','heart'],['roster','Team roster','users'],['perf','Numbers','chart']];
 var canCust=function(){return me&&me.roles.some(function(r){return r==='Manager'||r==='Owner'||r==='Head Office'})};
 var NAV=[];function setNav(){NAV=NAV0.filter(function(n){return n[0]!=='cust'||canCust()})}
 var TITLES={home:'Overview',appt:'Appointments',cust:'Customers',roster:'Team roster',perf:'Performance'};
@@ -324,31 +324,29 @@ function pRoster(){
 var SALES={}, salesM='total', salesSel=0, salesAll=false;
 function salesKey(){return (salesAll&&HO()?'ALL':store)}
 function refreshSales(){
-  var my=W, mk=SDB_M||'cur';
-  return call('salesDash',{month:SDB_M}).then(function(r){var ch=JSON.stringify(r)!==JSON.stringify(SDB_D);SDB_D=r;ls(ckey('sdb')+'|'+mk,r);if(page==='perf'&&my===W){if(sdbApi&&$('sdbx'))sdbApi.set(r);else if(ch)repaint()}}).catch(function(e){if(sdbApi&&$('sdbx'))$('sdbx').style.opacity='';if(!SDB_D||SDB_D.err){SDB_D={err:e.message};if(page==='perf')repaint()}else toast(e.message)});
+  var my=W;
+  return call('numDash',{}).then(function(r){var ch=JSON.stringify(r)!==JSON.stringify(NUM_D);NUM_D=r;try{ls(ckey('num'),r)}catch(e){}if(page==='perf'&&my===W){if(numApi&&$('numx')){if(ch)numApi.set(r)}else repaint()}}).catch(function(e){if(!NUM_D||NUM_D.err){NUM_D={err:e.message};if(page==='perf'&&my===W)repaint()}else toast(e.message)});
 }
-var SDB_D=null, SDB_M='', sdbApi=null;
+var NUM_D=null, numApi=null;
+function numAsk(x,done){
+  call('demand',{items:[{product:x.product,sku:'',brand:x.brand||'',mrp:0,qty:1,reason:'Out of stock',urgency:'Normal'}]}).then(function(){toast('Stock demand sent for '+x.product);done(true)}).catch(function(e){toast(e.message);done(false)});
+}
 function pPerf(){
-  $('pgS').textContent=DASH&&DASH.month?DASH.month:'';
+  $('pgS').textContent=NUM_D&&NUM_D.month?NUM_D.month:'';
   if(DASH===undefined){ $('view').innerHTML=skel(); return; }
   var B=DASH&&DASH.b;
-  if(!B||!B.last7){ $('view').innerHTML='<div class="card empty">'+ic('chart','big')+'<div class="b" style="color:var(--ink2)">Sales figures are shown to the store manager and head office</div><div class="sm">Your bookings and roster are on the other tabs.</div></div>'; return; }
-  var S=SDB_D||ls(ckey('sdb')+'|'+(SDB_M||'cur')); if(!SDB_D&&S) SDB_D=S;
-  var h=sdbBlock(S,B);
-  var st=B.staff, tt=Math.max(1,st.total), seg=[[st.present,'#0F8A55','Present'],[st.off,'#9CA3AF','Weekly off'],[st.leave,'#F59E0B','On leave'],[st.unmarked,'#E5E7EB','Not marked']], acc=0, R=46, C=2*Math.PI*R;
-  var ring=seg.map(function(s){var len=s[0]/tt*C,o='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+s[1]+'" stroke-width="14" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-acc)+'" transform="rotate(-90 60 60)"/>';acc+=len;return o}).join('');
-  h+='<div style="margin-top:12px">'+
-   '<div class="card"><div class="hd"><h2>Store health</h2></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+
+  if(!B||!B.last7){ $('view').innerHTML='<div class="card empty">'+ic('chart','big')+'<div class="b" style="color:var(--ink2)">Store numbers are shown to the store manager and head office</div><div class="sm">Your bookings and roster are on the other tabs.</div></div>'; return; }
+  var S=NUM_D||ls(ckey('num')); if(!NUM_D&&S) NUM_D=S;
+  var today=B.filledToday?'Today so far: <b style="color:var(--ink)">'+inr(B.todaySale)+'</b> from the day-end report':'Today: the day-end report is not sent yet';
+  var h='<div class="sm mut" style="margin:0 2px 8px">'+today+'</div>';
+  if(!S) h+='<div class="card"><div class="sk" style="height:220px"></div></div>';
+  else if(S.err) h+='<div class="card"><div class="hd"><h2>Store numbers</h2></div><p class="mut sm">'+esc(S.err)+'</p></div>';
+  else h+='<div class="card" style="padding:0;overflow:hidden"><div id="numx"></div></div>';
+  h+='<div style="margin-top:12px"><div class="card"><div class="hd"><h2>Store health</h2></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">'+
     hl('Open issues',B.issues.open,B.issues.urgent?B.issues.urgent+' urgent':'None urgent',B.issues.urgent)+hl('Stock demands',B.demands.open,B.demands.urgent?B.demands.urgent+' urgent':'None urgent',B.demands.urgent)+
     hl('Google reviews',B.reviews,'This month',0)+'</div></div></div>';
   $('view').innerHTML=h;
-  sdbApi=(S&&!S.err&&$('sdbx')&&window.SDB)?SDB.mount($('sdbx'),S,{ho:HO(),store:HO()?String(store||'').toUpperCase():undefined,onMonth:function(ym){SDB_M=ym;refreshSales()}}):null;
-  var sv=$('view');
-  sv.onclick=function(e){
-    var m=e.target.closest('[data-sm]'); if(m){salesM=m.getAttribute('data-sm');repaint();return}
-    var a=e.target.closest('[data-sall]'); if(a){salesAll=a.getAttribute('data-sall')==='1';salesSel=0;repaint();refreshSales();return}
-    var b=e.target.closest('[data-sd]'); if(b){var d=+b.getAttribute('data-sd');salesSel=salesSel===d?0:d;repaint();return}
-  };
+  numApi=(S&&!S.err&&$('numx')&&window.NUM)?NUM.mount($('numx'),S,{ho:HO(),store:HO()?undefined:String(S.stores&&S.stores[1]?S.stores[1].code:store).toUpperCase(),onAsk:numAsk}):null;
 }
 function sdbBlock(S,B){
   var today=B.filledToday?'Today: <b style="color:var(--ink)">'+inr(B.todaySale)+'</b> from the day-end report':'Today: day-end report not sent yet';
