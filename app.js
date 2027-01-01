@@ -68,7 +68,7 @@ function loadInfo(){ return call('apptInfo',sp()).then(function(r){INFO=r;store=
 var NAV0=[['home','Overview','home'],['appt','Appointments','calendar'],['cust','Customers','heart'],['roster','Team roster','users'],['perf','Numbers','chart']];
 var canCust=function(){return me&&me.roles.some(function(r){return r==='Manager'||r==='Owner'||r==='Head Office'})};
 var NAV=[];function setNav(){NAV=NAV0.filter(function(n){return n[0]!=='cust'||canCust()})}
-var TITLES={home:'Overview',appt:'Appointments',cust:'Customers',roster:'Team roster',perf:'Performance'};
+var TITLES={home:'Overview',appt:'Appointments',cust:'Customers',roster:'Team roster',perf:'Numbers'};
 var CUST,CUSTS=null,cseg='quiet',cq='',chide=true;
 function buildNav(){
   setNav();
