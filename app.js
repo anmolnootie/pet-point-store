@@ -325,9 +325,26 @@ var SALES={}, salesM='total', salesSel=0, salesAll=false;
 function salesKey(){return (salesAll&&HO()?'ALL':store)}
 function refreshSales(){
   var my=W;
-  return call('numDash',{}).then(function(r){var ch=JSON.stringify(r)!==JSON.stringify(NUM_D);NUM_D=r;try{ls(ckey('num'),r)}catch(e){}if(page==='perf'&&my===W){if(numApi&&$('numx')){if(ch)numApi.set(r)}else repaint()}}).catch(function(e){if(!NUM_D||NUM_D.err){NUM_D={err:e.message};if(page==='perf'&&my===W)repaint()}else toast(e.message)});
+  var m=NUM_M;
+  return call('numDash',m?{month:m}:{}).then(function(r){if(m!==NUM_M)return;var ch=JSON.stringify(r)!==JSON.stringify(NUM_D);NUM_D=r;NUM_C[m||'cur']=r;if(!m){try{ls(ckey('num'),r)}catch(e){}}if(page==='perf'&&my===W){if(numApi&&$('numx')){if(ch){numApi.set(r);numChips()}}else repaint()}}).catch(function(e){if(m!==NUM_M)return;if(!NUM_D||NUM_D.err){NUM_D={err:e.message};if(page==='perf'&&my===W)repaint()}else toast(e.message)});
 }
-var NUM_D=null, numApi=null;
+/* Numbers month: '' = this month (the server falls back to last month until this month's register exists); 'YYYY-MM' = a month picked on the chips */
+var NUM_D=null, numApi=null, NUM_M='', NUM_C={};
+function numThis(){return localToday().slice(0,7)}
+function numPrev(ym){var y=+ym.slice(0,4),mo=+ym.slice(5,7)-1;if(mo<1){mo=12;y--}return y+'-'+p2(mo)}
+function numLab(ym){return MON[+ym.slice(5,7)-1]+' '+ym.slice(0,4)}
+function numChipsHtml(){
+  var cm=numThis(),pm=numPrev(cm),S=NUM_D;
+  var on=NUM_M||(S&&!S.err&&S.ym)||cm;
+  var b=function(ym,extra){return '<button class="chip'+(on===ym?' on':'')+'" data-nm="'+ym+'">'+numLab(ym)+(extra||'')+'</button>'};
+  var notYet=!NUM_M&&S&&!S.err&&S.fellBack;
+  return b(cm,notYet?' <b>not loaded yet</b>':'')+b(pm);
+}
+function numChips(){var c=$('numChips');if(c)c.innerHTML=numChipsHtml();$('pgS').textContent=NUM_D&&NUM_D.month?NUM_D.month:''}
+function numPick(ym){
+  var m=ym===numThis()?'':ym; if(m===NUM_M) return;
+  NUM_M=m; NUM_D=NUM_C[m||'cur']||null; numApi=null; repaint(); refreshSales();
+}
 function numAsk(x,done){
   call('demand',{items:[{product:x.product,sku:'',brand:x.brand||'',mrp:0,qty:1,reason:'Out of stock',urgency:'Normal'}]}).then(function(){toast('Stock demand sent for '+x.product);done(true)}).catch(function(e){toast(e.message);done(false)});
 }
@@ -336,9 +353,9 @@ function pPerf(){
   if(DASH===undefined){ $('view').innerHTML=skel(); return; }
   var B=DASH&&DASH.b;
   if(!B||!B.last7){ $('view').innerHTML='<div class="card empty">'+ic('chart','big')+'<div class="b" style="color:var(--ink2)">Store numbers are shown to the store manager and head office</div><div class="sm">Your bookings and roster are on the other tabs.</div></div>'; return; }
-  var S=NUM_D||ls(ckey('num')); if(!NUM_D&&S) NUM_D=S;
+  var S=NUM_D; if(!S&&!NUM_M){var c=ls(ckey('num'));if(c&&!c.err&&(c.ym===numThis()||c.fellBack)){S=NUM_D=c}}
   var today=B.filledToday?'Today so far: <b style="color:var(--ink)">'+inr(B.todaySale)+'</b> from the day-end report':'Today: the day-end report is not sent yet';
-  var h='<div class="sm mut" style="margin:0 2px 8px">'+today+'</div>';
+  var h='<div class="row" style="margin:0 2px 8px;gap:8px"><div class="chips" id="numChips">'+numChipsHtml()+'</div><span class="sp"></span><div class="sm mut">'+today+'</div></div>';
   if(!S) h+='<div class="card"><div class="sk" style="height:220px"></div></div>';
   else if(S.err) h+='<div class="card"><div class="hd"><h2>Store numbers</h2></div><p class="mut sm">'+esc(S.err)+'</p></div>';
   else h+='<div class="card" style="padding:0;overflow:hidden"><div id="numx"></div></div>';
@@ -346,6 +363,7 @@ function pPerf(){
     hl('Open issues',B.issues.open,B.issues.urgent?B.issues.urgent+' urgent':'None urgent',B.issues.urgent)+hl('Stock demands',B.demands.open,B.demands.urgent?B.demands.urgent+' urgent':'None urgent',B.demands.urgent)+
     hl('Google reviews',B.reviews,'This month',0)+'</div></div></div>';
   $('view').innerHTML=h;
+  $('numChips').onclick=function(e){var b=e.target.closest('[data-nm]');if(b)numPick(b.getAttribute('data-nm'))};
   numApi=(S&&!S.err&&$('numx')&&window.NUM)?NUM.mount($('numx'),S,{ho:HO(),store:HO()?undefined:String(S.stores&&S.stores[1]?S.stores[1].code:store).toUpperCase(),onAsk:numAsk}):null;
 }
 function sdbBlock(S,B){
@@ -396,7 +414,7 @@ function start(){
   $('login').classList.add('hide');$('app').classList.remove('hide');
   $('uname').textContent=me.name;$('urole').textContent=me.roles.join(', ');$('uav').textContent=me.name.replace(/^Dr\.\s*/,'').split(' ').map(function(x){return x[0]}).slice(0,2).join('');
   $('demoBox').classList.toggle('hide',!DEMO);$('ribbon').classList.toggle('hide',!DEMO);
-  page='home';svc='Grooming';selDay='';wk=0;rfilter='all';q='';CORE=null;DASH=undefined;W++;
+  page='home';svc='Grooming';selDay='';wk=0;rfilter='all';q='';CORE=null;DASH=undefined;W++;NUM_D=null;NUM_M='';NUM_C={};numApi=null;
   $('storeSel').classList.toggle('hide',!pickStore());
   var boot=function(){
     INFO=ls('pps3|info|'+me.id+'|'+store)||null; var cc=ls(ckey('core')),cd=ls(ckey('dash')); if(cd) DASH=cd;
@@ -410,7 +428,7 @@ function start(){
     if(list&&!FLOAT()) fin(list); else call(FLOAT()?'me':'dash',{}).then(function(r){var l=(r.stores||[]).map(function(s){return{code:s.code,name:s.name}});ls('pps3|stores|'+me.id,l);if(FLOAT()&&r.store&&r.store.code&&!(location.hash||'').replace('#',''))sessionStorage.setItem('ps_store',r.store.code);fin(l)}).catch(function(e){$('view').innerHTML='<div class="card"><b>'+esc(e.message)+'</b></div>'});
   } else { store=DEMO?(DEMO_ROLES[+(sessionStorage.getItem('ppdemo_role')||0)][4]||'RHN'):''; boot(); }
 }
-$('storeSel').onchange=function(){store=this.value;sessionStorage.setItem('ps_store',store);try{history.replaceState(null,'','#'+store)}catch(e){}INFO=null;CORE=null;DASH=undefined;selDay='';salesSel=0;W++;start2();if(page==='perf')refreshSales()};
+$('storeSel').onchange=function(){store=this.value;sessionStorage.setItem('ps_store',store);try{history.replaceState(null,'','#'+store)}catch(e){}INFO=null;CORE=null;DASH=undefined;selDay='';salesSel=0;NUM_C={};if(!HO()){NUM_D=null;numApi=null}W++;start2();if(page==='perf')refreshSales()};
 function start2(){ var cc=ls(ckey('core')); INFO=ls('pps3|info|'+me.id+'|'+store); if(cc&&INFO){CORE=cc;buildNav();repaint()} else {$('view').innerHTML=skel()} (INFO?Promise.resolve():loadInfo()).then(function(){$('storeName').textContent=INFO.store.name;return refreshCore(true)}).then(function(){buildNav();repaint()}); refreshDash(); }
 
 /* A reset password has to be replaced before the site opens. */
@@ -456,5 +474,23 @@ function init(){
   tok=sessionStorage.getItem('ps_tok')||'';try{me=JSON.parse(sessionStorage.getItem('ps_me')||'null')}catch(e){me=null}
   if(tok&&me) start(); else $('login').classList.remove('hide');
 }
+/* A Store Desk tab left open for days keeps running old code. Look for a newer version now and then, and offer a reload. */
+var APPV=(function(){var a=[];document.querySelectorAll('script[src]').forEach(function(x){var m=/([\w-]+\.js)\?v=(\d+)/.exec(x.getAttribute('src')||'');if(m)a.push(m[1]+m[2])});return a.sort().join(',')})();
+function verCheck(){
+  if(DEMO||!APPV||!window.fetch) return;
+  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var a=[],re=/src="([\w-]+\.js)\?v=(\d+)"/g,m;while((m=re.exec(t||'')))a.push(m[1]+m[2]);
+    if(a.length&&a.sort().join(',')!==APPV) verBar();
+  }).catch(function(){});
+}
+function verBar(){
+  if($('verBar')) return;
+  var d=document.createElement('div');d.id='verBar';
+  d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;background:#1f1a17;color:#fff;border-radius:12px;padding:9px 10px 9px 14px;display:flex;gap:12px;align-items:center;font-size:13.5px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)';
+  d.innerHTML='<span>A newer Store Desk is ready.</span><button class="btn sm" id="verGo">Reload</button>';
+  document.body.appendChild(d); $('verGo').onclick=function(){location.reload()};
+}
+setTimeout(verCheck,20000); setInterval(verCheck,15*60*1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)verCheck()});
 init();
 })();
